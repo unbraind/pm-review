@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.11.30 - 2026-11-30
+
+### Dependencies
+
+- Bump the pm-toolchain group across 1 directory with 2 updates ([#120](https://github.com/unbraind/pm-review/pull/120))
+- Bump the codeql-action group across 1 directory with 2 updates ([#111](https://github.com/unbraind/pm-review/pull/111))
+- Bump @types/node ([#121](https://github.com/unbraind/pm-review/pull/121))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#119](https://github.com/unbraind/pm-review/pull/119))
+- Bump the pm-github-workflows group with 2 updates ([#118](https://github.com/unbraind/pm-review/pull/118))
+
 ## 2026.11.28 - 2026-11-28
 
 ### Fixed
