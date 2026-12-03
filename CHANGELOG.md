@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.3 - 2026-12-03
+
+### Dependencies
+
+- Bump eslint ([#124](https://github.com/unbraind/pm-review/pull/124))
+- Bump cross-spawn from 7.0.6 to 7.1.2 ([#125](https://github.com/unbraind/pm-review/pull/125))
+- Bump the pm-toolchain group with 2 updates ([#123](https://github.com/unbraind/pm-review/pull/123))
+
 ## 2026.11.30 - 2026-11-30
 
 ### Dependencies
