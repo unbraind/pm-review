@@ -6,11 +6,13 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-review#57","github_author:unbraind"
 created_at: "2026-10-28T07:06:55Z"
-updated_at: "2026-11-27T09:43:16.853Z"
+updated_at: "2026-12-07T09:54:38.038Z"
 closed_at: "2026-10-28T20:15:41Z"
 completed_at: "2026-10-28T20:15:41Z"
 author: pm-github
 release: v2026.11.19
+dependencies[1]{id,kind,created_at,author,source_kind,author_source}:
+  pm-review-lztq,related,"2026-12-07T09:54:38.028Z",pm-github,"cli:update:dep",detected
 close_reason: "Closed on GitHub as completed on 2026-10-28T20:15:41Z; closing PR https://github.com/unbraind/pm-review/pull/60 (\"Keep deadline cleanup reliable and unblock gated issue sync\")"
 github_close_reason: "Closed on GitHub as completed on 2026-10-28T20:15:41Z; closing PR https://github.com/unbraind/pm-review/pull/60 (\"Keep deadline cleanup reliable and unblock gated issue sync\")"
 github_closed_at: "2026-10-28T20:15:41Z"
