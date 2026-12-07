@@ -14,6 +14,6 @@ permissions:
 jobs:
   gated-sync:
     if: github.repository == 'unbraind/pm-review'
-    uses: unbraind/pm-github/.github/workflows/pm-github-sync.yml@314cba2933237d75f91e8b04e98a48db8f6d04f7 # pm-github 2026.11.26
+    uses: unbraind/pm-github/.github/workflows/pm-github-sync.yml@1728178b378b56fb96bc669b76dd79d0145c31a3 # pm-github 2026.12.04
     with:
       post-import-script: "changelog:automation"
