@@ -1,0 +1,19 @@
+id: pm-review-6usn
+title: Let the release planner read the changelog hooks again
+description: "Since the 12-07 pin bump to pm-ops v2026.12.04, every Daily Release preparation failed with release_hook_unsupported_construct: the planner treats a custom renderer's trailing --dependency-updates as an option that might swallow the --include-empty it appends. The four changelog hooks now pass --dependency-updates first. The generated changelog is byte-identical, and both planner versions accept every hook. Root fix: unbraind/pm-ops#412."
+type: Issue
+status: in_progress
+priority: 1
+tags[2]: changelog,release
+created_at: "2026-12-09T11:54:56.962Z"
+updated_at: "2026-12-09T11:55:30.057Z"
+author: codex-sol
+acceptance_criteria: pm-ops v2026.12.04 and main accept every changelog hook; CHANGELOG.md regenerates byte-identically under the old and new flag order; a test row fails when --dependency-updates is last again.
+comments[1]{created_at,author,text}:
+  "2026-12-09T11:55:26.015Z",claude-orchestrator,"Evidence 2026-12-09: Daily Release run 48291863079 failed at prepare with 'Ambiguous custom renderer operand for --dependency-updates in hook changelog:full'. Reproduced locally with includeEmptyCustomHook from pm-ops v2026.12.04 (main's hooks refused, reordered hooks accepted; pm-ops main the same). A changelog:full regeneration under the old and new flag order is byte-identical, and changelog:check passes. The new test row passes and fails against main's package.json. typecheck and lint pass. Root fix filed as unbraind/pm-ops#412."
+files[2]{path,scope,note}:
+  package.json,project,changelog hooks pass --dependency-updates first
+  test/automation-changelog.test.ts,project,planner-readable renderer switch row
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-name-pattern 'renderer switch|retain published' test/automation-changelog.test.ts,project,300,codex-sol,"2026-12-09T11:55:21.448Z",local_mutation,fix/release-hook-dependency-updates-order
+body: ""

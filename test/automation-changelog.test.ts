@@ -13,6 +13,18 @@ test('all changelog entry points retain published dependency updates', () => {
   }
 });
 
+test('the shared release planner can read every custom renderer switch', () => {
+  // pm-ops 2026.12.4+ refuses a custom-renderer flag it does not know when nothing, --include-empty or -- follows it:
+  // it cannot tell a switch from an option that would swallow the --include-empty it appends ("Ambiguous custom renderer
+  // operand"). With --dependency-updates last, every Daily Release preparation failed from the 12-07 pin bump on.
+  const manifest: { scripts: Record<string, string> } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  for (const name of ['changelog', 'changelog:full', 'changelog:check', 'release:notes']) {
+    const words = manifest.scripts[name]?.split(/\s+/) ?? [];
+    const next = words[words.indexOf('--dependency-updates') + 1];
+    assert.ok(next !== undefined && next !== '--include-empty' && next !== '--', `${name} must follow --dependency-updates with another option, not ${next ?? 'the end of the hook'}`);
+  }
+});
+
 test('the configured sync regeneration passes the package changelog check in a real temporary tracker', async t => {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const manifest: { name: string; version: string; scripts: Record<string, string> } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
