@@ -6,10 +6,15 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+/** Split each changelog entry point of the package manifest into its words. */
+function changelogHookWords(): [string, string[]][] {
+  const { scripts }: { scripts: Record<string, string> } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  return ['changelog', 'changelog:full', 'changelog:check', 'release:notes'].map(name => [name, scripts[name]?.split(/\s+/) ?? []]);
+}
+
 test('all changelog entry points retain published dependency updates', () => {
-  const manifest: { scripts: Record<string, string> } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  for (const name of ['changelog', 'changelog:full', 'changelog:check', 'release:notes']) {
-    assert.ok(manifest.scripts[name]?.split(/\s+/).includes('--dependency-updates'), `${name} must include --dependency-updates`);
+  for (const [name, words] of changelogHookWords()) {
+    assert.ok(words.includes('--dependency-updates'), `${name} must include --dependency-updates`);
   }
 });
 
@@ -17,9 +22,7 @@ test('the shared release planner can read every custom renderer switch', () => {
   // pm-ops 2026.12.4+ refuses a custom-renderer flag it does not know when nothing, --include-empty or -- follows it:
   // it cannot tell a switch from an option that would swallow the --include-empty it appends ("Ambiguous custom renderer
   // operand"). With --dependency-updates last, every Daily Release preparation failed from the 12-07 pin bump on.
-  const manifest: { scripts: Record<string, string> } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  for (const name of ['changelog', 'changelog:full', 'changelog:check', 'release:notes']) {
-    const words = manifest.scripts[name]?.split(/\s+/) ?? [];
+  for (const [name, words] of changelogHookWords()) {
     const next = words[words.indexOf('--dependency-updates') + 1];
     assert.ok(next !== undefined && next !== '--include-empty' && next !== '--', `${name} must follow --dependency-updates with another option, not ${next ?? 'the end of the hook'}`);
   }
