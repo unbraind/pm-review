@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Let the release planner read the changelog hooks again ([pm-review-6usn](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-6usn.toon))
+
+### Dependencies
+
+- Bump the dependencies group with 2 updates ([#131](https://github.com/unbraind/pm-review/pull/131))
+- Bump the pm-github-workflows group with 2 updates ([#129](https://github.com/unbraind/pm-review/pull/129))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#130](https://github.com/unbraind/pm-review/pull/130))
+- Bump actions/setup-node from 7.1.0 to 7.2.0 ([#132](https://github.com/unbraind/pm-review/pull/132))
+
 ## 2026.12.3 - 2026-12-03
 
 ### Dependencies
