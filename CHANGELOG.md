@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 2026.12.11 - 2026-12-11
 
 ### Fixed
 
 - Align changelog checks and release caller with the December toolchain ([pm-review-dec-toolchain](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-dec-toolchain.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group across 1 directory with 4 updates ([#133](https://github.com/unbraind/pm-review/pull/133))
 
 ## 2026.12.9 - 2026-12-09
 
@@ -102,7 +106,7 @@ No changes.
 
 - Refuse malformed scope receipts and invalidate interleaved evidence replays ([pm-review-scope-boundary-revalidation](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-scope-boundary-revalidation.toon))
 - Restore unique import identity for shared delivery PRs ([pm-review-sync-identity](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-sync-identity.toon))
-- Treat vanished deadline descendants as terminated ([pm-review-deadline-esrch](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-deadline-esrch.toon))
+- Treat vanished deadline descendants as terminated ([pm-review-deadline-esrch](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-deadline-esrch.toon)) ([pm-review-github-d686d81c4a08-56](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-github-d686d81c4a08-56.toon))
 - Investigate intermittent native Bun closeout copy failure ([pm-review-bun-closeout-copy](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-bun-closeout-copy.toon))
 - Exact-head completion accepts unavailable-review notices and rejects substantive rate-limit reviews ([pm-review-github-d686d81c4a08-14](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-github-d686d81c4a08-14.toon))
 - Withdrawn lineage observations block response and status for live findings ([pm-review-withdrawn-lineage](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-withdrawn-lineage.toon))
@@ -161,7 +165,6 @@ No changes.
 
 ### Closed
 
-- Closed: Detached-descendant deadline test rejects ESRCH from a disappearing /proc process ([pm-review-github-d686d81c4a08-56](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-github-d686d81c4a08-56.toon))
 - Closed: Shared delivery PR \#46 is tagged as duplicate importer identity, blocking gated issue sync ([pm-review-github-d686d81c4a08-57](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-github-d686d81c4a08-57.toon))
 
 ### Dependencies
