@@ -1,0 +1,33 @@
+id: pm-review-dec-toolchain
+title: Align changelog checks and release caller with the December toolchain
+description: Preserve read-only changelog drift checks and support publication tag dispatch with the pinned Daily Release workflow. Verify both dependency sets from main and pull request 133.
+type: Issue
+status: open
+priority: 2
+tags[3]: changelog,"gh:unbraind/pm-review#137",release
+created_at: "2026-12-11T21:03:12.919Z"
+updated_at: "2026-12-11T21:17:39.296Z"
+author: codex-agent
+comments[6]{created_at,author,text}:
+  "2026-12-11T21:03:19.702Z",codex-agent,Reproduced both CI failures on pull request 133. The generator treats published blocks as opaque. Exercise an absent planned versioned block and check strict pending drift independently. The release auditor requires a publication-commit dispatch input and a tag-safe approval condition; the pinned workflow already consumes the event input.
+  "2026-12-11T21:05:24.156Z",codex-agent,"Locked 2026.11.27 toolchain: changelog and workflow fixtures passed 12 tests and the attestation command passed. The tracker identity fixture now supplies the issue number because the updated GitHub importer treats a bare URL beside a verified mirror as a citation."
+  "2026-12-11T21:06:11.648Z",codex-agent,"Both toolchains passed all 15 focused tests and the release attestation command. The disposable install from pull request 133 used PM CLI 2026.12.7, pm-changelog 2026.12.5 and pm-github/pm-ops 2026.12.6. The original fixture on that head fails after the edited published heading is treated as pending drift. Reverting the workflow and ownership fixture independently reproduces the attestation refusal and missing ownership exception."
+  "2026-12-11T21:06:14.579Z",codex-agent,"npm typecheck, test typecheck, lint, duplication and docstrings passed. Duplication is 0% and the docstring gate checked 161 declarations. Full suite and coverage are delegated to CI."
+  "2026-12-11T21:16:18.141Z",codex-agent,"Exact-head CI on pull request 138 found two stale main-only assertions in test/release-approval.test.ts. Extend the approval audit to require main or the canonical release tag prefix only for the SHA-pinned Daily Release job, with repository and approval still mandatory in each branch. The inline publisher continues to require main."
+  "2026-12-11T21:17:32.029Z",codex-agent,"The original CI head rejects the tag-capable caller in two main-only approval assertions. The corrected audit passes 34 tests on each toolchain, including refusal of an all-tags prefix and repository or approval bypass on the tag branch. Across the four changed files both toolchains pass all 49 focused tests and release attestation. Typecheck, test typecheck, lint, duplication (0%), docstrings and changelog check also pass."
+files[5]{path,scope}:
+  .github/workflows/release.yml,project
+  test/automation-changelog.test.ts,project
+  test/release-approval.test.ts,project
+  test/release-workflow.test.ts,project
+  test/tracker-identity.test.ts,project
+tests[4]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/automation-changelog.test.ts test/release-workflow.test.ts,project,codex-agent,"2026-12-11T21:04:06.869Z",local_mutation,fix/changelog-contract-1211
+  "npm run verify:release-publish-attestation",project,codex-agent,"2026-12-11T21:04:10.490Z",local_mutation,fix/changelog-contract-1211
+  node --test --test-concurrency=2 test/tracker-identity.test.ts,project,codex-agent,"2026-12-11T21:05:14.166Z",local_mutation,fix/changelog-contract-1211
+  node --test --test-concurrency=2 test/release-approval.test.ts,project,codex-agent,"2026-12-11T21:16:26.595Z",local_mutation,fix/changelog-contract-1211
+docs[1]{path,scope}:
+  "https://github.com/unbraind/pm-review/issues/137",project
+github_number: 137
+github_url: "https://github.com/unbraind/pm-review/issues/137"
+body: ""
