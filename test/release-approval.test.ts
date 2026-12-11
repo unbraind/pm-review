@@ -11,6 +11,7 @@ const repository = 'unbraind/pm-review';
 const repositoryAtom = `github.repository == '${repository}'`;
 const approvalAtom = "vars.PM_RELEASE_APPROVED == 'true'";
 const mainAtom = "github.ref == 'refs/heads/main'";
+const releaseTagAtom = "startsWith(github.ref, 'refs/tags/v')";
 const workflowRoot = new URL('../.github/workflows/', import.meta.url);
 
 /** Narrow parsed YAML values without relying on an untyped workflow schema. */
@@ -90,14 +91,14 @@ function unwrap(source: string): string {
   return result;
 }
 
-/** Prove the exact positive comparison is necessary in every disjunct, not just mentioned. */
-function requiresAtom(condition: string, atom: string): boolean {
+/** Prove at least one approved atom is necessary in every disjunct. */
+function requiresAtom(condition: string, ...atoms: string[]): boolean {
   const source = unwrap(condition);
   const alternatives = logicalParts(source, '||');
-  if (alternatives.length > 1) return alternatives.every(part => requiresAtom(part, atom));
+  if (alternatives.length > 1) return alternatives.every(part => requiresAtom(part, ...atoms));
   const conjunction = logicalParts(source, '&&');
-  if (conjunction.length > 1) return conjunction.some(part => requiresAtom(part, atom));
-  return source.replace(/\s*==\s*/gu, ' == ').trim() === atom;
+  if (conjunction.length > 1) return conjunction.some(part => requiresAtom(part, ...atoms));
+  return atoms.includes(source.replace(/\s*==\s*/gu, ' == ').trim());
 }
 
 /** Tokenize shell command boundaries without treating quoted log messages as commands. */
@@ -206,7 +207,8 @@ function inspectWorkflow(source: string, filename: string): string[] {
     if ((writable || publishes) && !requiresAtom(condition, repositoryAtom)) issues.push(`${location}: exact repository guard required`);
     if (condition.includes('github.repository_owner')) issues.push(`${location}: repository_owner is not a repository guard`);
     if (publishes && !requiresAtom(condition, approvalAtom)) issues.push(`${location}: publishing approval required`);
-    if (publishes && !requiresAtom(condition, mainAtom)) issues.push(`${location}: publishing requires main`);
+    const publicationRefs = canonical && commands.length === 0 ? [mainAtom, releaseTagAtom] : [mainAtom];
+    if (publishes && !requiresAtom(condition, ...publicationRefs)) issues.push(`${location}: publishing requires an approved ref`);
     for (const publication of commands.filter(command => command.registry)) {
       if (!publication.args.includes('--provenance') || publication.args.some(arg => arg === '--no-provenance' || arg.startsWith('--provenance='))) issues.push(`${location}: npm provenance required`);
       if (!(publication.args.includes('--access=public') || publication.args.some((arg, index) => arg === '--access' && publication.args[index + 1] === 'public'))) issues.push(`${location}: public npm access required`);
@@ -239,6 +241,8 @@ function fixture(job: Record<string, unknown>, permissions: unknown = { contents
 
 const guarded = `${repositoryAtom} && ${approvalAtom} && ${mainAtom}`;
 const publisher = { if: guarded, permissions: { contents: 'read', 'id-token': 'write' }, steps: [{ run: 'npm publish --provenance --access public' }] };
+const canonicalPublisher = { uses: `unbraind/pm-ops/.github/workflows/daily-release.yml@${'a'.repeat(40)}` };
+const guardedRefs = `${repositoryAtom} && ${approvalAtom} && (${mainAtom} || ${releaseTagAtom})`;
 
 test('all workflow files enforce exact-repository writes and approved tokenless publishing', () => {
   assert.deepEqual(inspectDirectory(fileURLToPath(workflowRoot)), []);
@@ -254,7 +258,13 @@ test('daily/manual release triggers and preparation gates remain enforced', () =
   const job = mapping(jobs.release);
   const enabled = mapping(job?.with)?.['release-enabled'];
   assert.equal(typeof enabled, 'string');
-  for (const atom of [repositoryAtom, approvalAtom, mainAtom]) assert.ok(requiresAtom(String(enabled), atom), `release must require ${atom}`);
+  for (const atom of [repositoryAtom, approvalAtom]) assert.ok(requiresAtom(String(enabled), atom), `release must require ${atom}`);
+  assert.ok(requiresAtom(String(enabled), mainAtom, releaseTagAtom), 'release must require main or a release tag');
+});
+
+test('only the canonical reusable publisher admits an approved release tag', () => {
+  assert.deepEqual(inspectWorkflow(fixture({ ...canonicalPublisher, with: { 'release-enabled': guardedRefs } }), 'synthetic.yml'), []);
+  assert.match(inspectWorkflow(fixture({ ...publisher, if: guardedRefs }), 'synthetic.yml').join('\n'), /publishing requires an approved ref/u);
 });
 
 test('publishing delegates npm bootstrap to the SHA-pinned canonical workflow', () => {
@@ -292,6 +302,9 @@ const negativeFixtures: { name: string; source: string; issue: RegExp }[] = [
   { name: 'inherited write-all', source: fixture({ steps: [] }, 'write-all'), issue: /exact repository guard/u },
   { name: 'a future write permission scope', source: fixture({ permissions: { 'future-scope': 'write' } }), issue: /exact repository guard/u },
   { name: 'publishing without approval', source: fixture({ ...publisher, if: `${repositoryAtom} && ${mainAtom}` }), issue: /publishing approval/u },
+  { name: 'release tag bypassing publisher approval', source: fixture({ ...canonicalPublisher, with: { 'release-enabled': `(${guarded}) || (${repositoryAtom} && ${releaseTagAtom})` } }), issue: /publishing approval/u },
+  { name: 'release tag bypassing the exact repository', source: fixture({ ...canonicalPublisher, with: { 'release-enabled': `(${guarded}) || (${approvalAtom} && ${releaseTagAtom})` } }), issue: /exact repository guard/u },
+  { name: 'canonical caller allowing all tags', source: fixture({ ...canonicalPublisher, with: { 'release-enabled': guardedRefs.replace('refs/tags/v', 'refs/tags/') } }), issue: /publishing requires an approved ref/u },
   { name: 'publication without provenance', source: fixture({ ...publisher, steps: [{ run: 'npm publish --access public' }] }), issue: /npm provenance/u },
   { name: 'publication overriding provenance', source: fixture({ ...publisher, steps: [{ run: 'npm publish --provenance --provenance=false --access public' }] }), issue: /npm provenance/u },
   { name: 'workflow-level npm token environment', source: `${fixture({ steps: [] })}env: { NPM_TOKEN: synthetic }\n`, issue: /npm token environment/u },
