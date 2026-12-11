@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Align changelog checks and release caller with the December toolchain ([pm-review-dec-toolchain](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-dec-toolchain.toon))
+
 ## 2026.12.9 - 2026-12-09
 
 ### Fixed

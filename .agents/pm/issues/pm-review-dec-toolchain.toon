@@ -2,12 +2,17 @@ id: pm-review-dec-toolchain
 title: Align changelog checks and release caller with the December toolchain
 description: Preserve read-only changelog drift checks and support publication tag dispatch with the pinned Daily Release workflow. Verify both dependency sets from main and pull request 133.
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[3]: changelog,"gh:unbraind/pm-review#137",release
 created_at: "2026-12-11T21:03:12.919Z"
-updated_at: "2026-12-11T21:17:39.296Z"
+updated_at: "2026-12-11T21:46:37.062Z"
+closed_at: "2026-12-11T21:46:37.048Z"
+completed_at: "2026-12-11T21:46:37.048Z"
 author: codex-agent
+resolution: Implemented and merged in #138 (9e911d4).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #138 as 9e911d4; checks successful at head 93bceb9: CodeQL, codeql, test (22), test (26)."
 comments[6]{created_at,author,text}:
   "2026-12-11T21:03:19.702Z",codex-agent,Reproduced both CI failures on pull request 133. The generator treats published blocks as opaque. Exercise an absent planned versioned block and check strict pending drift independently. The release auditor requires a publication-commit dispatch input and a tag-safe approval condition; the pinned workflow already consumes the event input.
   "2026-12-11T21:05:24.156Z",codex-agent,"Locked 2026.11.27 toolchain: changelog and workflow fixtures passed 12 tests and the attestation command passed. The tracker identity fixture now supplies the issue number because the updated GitHub importer treats a bare URL beside a verified mirror as a citation."
@@ -28,6 +33,7 @@ tests[4]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   node --test --test-concurrency=2 test/release-approval.test.ts,project,codex-agent,"2026-12-11T21:16:26.595Z",local_mutation,fix/changelog-contract-1211
 docs[1]{path,scope}:
   "https://github.com/unbraind/pm-review/issues/137",project
+close_reason: "Delivered by #138 \"Align changelog checks and release dispatch with the December toolchain\" (merged as 9e911d4). Checks successful at the PR head 93bceb9: CodeQL, codeql, test (22), test (26)."
 github_number: 137
 github_url: "https://github.com/unbraind/pm-review/issues/137"
 body: ""
