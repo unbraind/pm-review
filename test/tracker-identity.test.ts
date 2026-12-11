@@ -22,7 +22,8 @@ test('rejects two explicit owners of the same issue without reference tags', () 
 });
 
 test('distinguishes a reference from a proven legacy importer ID', () => {
-  const explicitOwner = { id: 'url-owner', github_url: 'https://github.com/example/project/issues/57' };
+  // A URL by itself can be a citation beside a verified importer mirror.
+  const explicitOwner = { id: 'url-owner', github_url: 'https://github.com/example/project/issues/57', github_number: 57 };
   const legacy = {
     id: `fixture-github-${githubRepositoryHash('example/project')}-57`,
     tags: ['gh:example/project#99'],

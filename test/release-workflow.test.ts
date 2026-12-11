@@ -7,7 +7,7 @@ import { isScalar, parseDocument } from 'yaml';
 
 /** Inputs and permissions the package deliberately passes to the shared transaction. */
 interface ReleaseCaller {
-  on: { schedule: { cron: string }[]; workflow_dispatch: { inputs: Record<string, { type: string; default: boolean }> } };
+  on: { schedule: { cron: string }[]; workflow_dispatch: { inputs: Record<string, { type: string; required?: boolean; default?: boolean }> } };
   permissions: Record<string, string>;
   jobs: { release: { uses: string; permissions: Record<string, string>; with: Record<string, string | boolean> } };
 }
@@ -47,6 +47,12 @@ test('daily preparation and hourly reconciliation retain the canonical schedule 
   assert.equal(caller.jobs.release.with['retire-unpublished'], "${{ github.event_name == 'workflow_dispatch' && inputs.retire-unpublished == true }}");
 });
 
+test('release tag dispatch can supply the publication commit', () => {
+  assert.deepEqual(caller.on.workflow_dispatch.inputs['publication-commit'], {
+    description: 'Merge commit for immutable release tag publication', type: 'string', required: false,
+  });
+});
+
 test('generation, checking and notes explicitly allow empty release sections before shared persistence ships', () => {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> };
   for (const name of ['changelog', 'changelog:full', 'changelog:check', 'release:notes'].filter(name => Object.hasOwn(manifest.scripts, name))) {
@@ -59,7 +65,7 @@ test('package-owned approval and preparation inputs are preserved', () => {
   assert.deepEqual(caller.jobs.release.with, {
   "reconcile-only": "${{ (github.event_name == 'schedule' && github.event.schedule == '41 * * * *') || inputs.retire-unpublished == true }}",
   "retire-unpublished": "${{ github.event_name == 'workflow_dispatch' && inputs.retire-unpublished == true }}",
-  "release-enabled": "${{ github.repository == 'unbraind/pm-review' && github.ref == 'refs/heads/main' && vars.PM_RELEASE_APPROVED == 'true' }}"
+  "release-enabled": "${{ github.repository == 'unbraind/pm-review' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && vars.PM_RELEASE_APPROVED == 'true' }}"
 });
 });
 

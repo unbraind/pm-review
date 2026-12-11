@@ -35,7 +35,7 @@ test('the configured sync regeneration passes the package changelog check in a r
   const script = /post-import-script:\s*"([\w:-]+)"/.exec(workflow)?.[1] ?? 'changelog:full';
   const directory = mkdtempSync(join(tmpdir(), 'automation-changelog-'));
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:GIT_|PM_(?:PATH|GLOBAL_PATH)$|npm_config_(?:userconfig|allow_scripts)$|NODE_TEST_CONTEXT$)/i.test(key)));
-  const environment: NodeJS.ProcessEnv = { ...inherited, HOME: join(directory, 'home'), PM_PATH: join(directory, '.agents/pm'), GIT_CEILING_DIRECTORIES: dirname(directory), GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1', NPM_CONFIG_USERCONFIG: devNull };
+  const environment: NodeJS.ProcessEnv = { ...inherited, HOME: join(directory, 'home'), PM_PATH: join(directory, '.agents/pm'), GIT_CEILING_DIRECTORIES: dirname(directory), GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1', NPM_CONFIG_USERCONFIG: devNull, PM_TELEMETRY_DISABLED: '1', PM_SENTRY_DISABLED: '1' };
   for (const key of Object.keys(environment)) if (/TOKEN|SECRET|PASSWORD|CREDENTIAL|API_KEY|NPM_MEDIA_SERVER/i.test(key)) delete environment[key];
   /** Run the real package tools and surface only their failed output. */
   function run(command: string, args: string[]): void {
@@ -58,26 +58,28 @@ test('the configured sync regeneration passes the package changelog check in a r
     run(npm, ['run', 'changelog:check']);
     assert.match(readFileSync(join(directory, 'CHANGELOG.md'), 'utf8'), /^# Changelog/m);
 
-    await t.test('pending-only drift passes read-only, but strict and versioned checks fail', () => {
+    await t.test('checks leave advisory drift, strict drift and missing release blocks intact', () => {
       run('git', ['tag', `v${manifest.version}`]);
       run(npm, ['run', 'changelog:full']);
       const output = join(directory, 'CHANGELOG.md');
       const generated = readFileSync(output, 'utf8');
       assert.doesNotMatch(generated, /^## Unreleased$/m);
       const pending = generated.replace(/^(# Changelog\n\n)/, '$1## Unreleased\n\n- A pending change.\n\n');
-      const versioned = pending.replace(/^## (\d[^\n]+)$/m, '## $1 (edited)');
+      // The writer preserves existing published blocks. A missing block still needs to be generated.
+      const missingRelease = pending.replace(/^## \d[^\n]*\n[^]*$/m, '');
       assert.match(pending, /^## Unreleased$/m);
-      assert.notEqual(versioned, pending);
-      for (const { content, flags, status, diagnostic } of [
-        { content: pending, flags: ['changelog:check'], status: 0, diagnostic: /pending_only/ },
-        { content: pending, flags: ['changelog:full', '--', '--check-pending'], status: 1, diagnostic: /out of date/ },
-        { content: versioned, flags: ['changelog:check'], status: 1, diagnostic: /out of date/ },
+      assert.match(pending, /^## \d/m);
+      assert.doesNotMatch(missingRelease, /^## \d/m);
+      for (const { name, content, flags, status, diagnostic } of [
+        { name: 'Unreleased drift', content: pending, flags: ['changelog:check'], status: 0, diagnostic: /Drift classification: pending_only/ },
+        { name: 'strict Unreleased drift', content: pending, flags: ['changelog:full', '--', '--check-pending'], status: 1, diagnostic: /out of date/ },
+        { name: 'missing published release', content: missingRelease, flags: ['changelog:check'], status: 1, diagnostic: /out of date/ },
       ]) {
         writeFileSync(output, content);
         const result = spawnSync(npm, ['run', '--silent', ...flags],
           { cwd: directory, env: environment, encoding: 'utf8', shell: process.platform === 'win32' });
         assert.ifError(result.error);
-        assert.equal(result.status, status, result.stderr);
+        assert.equal(result.status, status, `${name}\n${result.stderr}`);
         assert.match(result.stderr, diagnostic);
         assert.equal(result.stdout, '');
         assert.equal(readFileSync(output, 'utf8'), content);
