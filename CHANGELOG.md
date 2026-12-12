@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Clear the moderate glob advisories in the development dependency graph ([pm-review-u82f](https://github.com/unbraind/pm-review/blob/main/.agents/pm/tasks/pm-review-u82f.toon))
+
 ## 2026.12.11 - 2026-12-11
 
 ### Fixed
