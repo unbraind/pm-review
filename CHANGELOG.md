@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+
+- Authenticate CI release lookups and continue merged releases from their tag ([pm-review-ci-token-continuation](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-ci-token-continuation.toon))
+
 ### Dependencies
 
-- Bump the dependencies group across 1 directory with 3 updates
+- Bump the dependencies group across 1 directory with 3 updates ([#164](https://github.com/unbraind/pm-review/pull/164))
 
 ## 2026.12.23 - 2026-12-23
 
