@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.28 - 2026-12-28
+
+### Dependencies
+
+- Bump the pm-github-workflows group with 2 updates ([#174](https://github.com/unbraind/pm-review/pull/174))
+- Bump the pm-toolchain group with 4 updates ([#176](https://github.com/unbraind/pm-review/pull/176))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#175](https://github.com/unbraind/pm-review/pull/175))
+
 ## 2026.12.25 - 2026-12-25
 
 ### Dependencies
