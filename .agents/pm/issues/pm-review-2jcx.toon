@@ -2,12 +2,19 @@ id: pm-review-2jcx
 title: "Changelog gate fails silently on drift: print the drift classification and diff"
 description: "The deep tier's changelog:check (scripts/changelog.ts --check) exits 1 with no output at all when the committed changelog is out of date, because the wrapper compared the generated markdown with the committed file itself and returned 1 without a message. The scheduled deep legs then failed with nothing but an exit code. Delegate the check verdict to the generator's own --check path, which prints the drift classification and a unified diff, so a failing gate explains itself. The underlying drift in the observed deep failure was a release-tag race: a queued deep run audits a pre-release snapshot while the release tag already exists, and the generator rebuilds full history from every tag; that reachability scoping belongs upstream (pm item for the follow-up)."
 type: Issue
-status: in_progress
+status: closed
 priority: 2
 tags: []
 created_at: "2026-11-23T15:46:40.576Z"
-updated_at: "2026-11-24T00:50:18.477Z"
+updated_at: "2026-12-28T15:52:07.671Z"
+closed_at: "2026-12-28T15:52:07.631Z"
+completed_at: "2026-11-24T04:20:47.000Z"
 author: codex-agent
+release: v2026.11.25
+repro_steps: The description and the first comments of this item record how the problem was reproduced before the fix.
+resolution: "Duplicate of the entry for this item, which the changelog already lists. Drift checks delegated to the changelog generator and reported the drift classification and diff."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: scripts/changelog.ts:54; test/changelog.test.ts:91"
 comments[6]{created_at,author,text}:
   "2026-11-23T15:46:53.667Z",codex-agent,"Classification (scheduled-failure triage 2026-11-23, deep run 44715927320): class 1. All four deep legs failed 'Full npm release gate'/'Full Bun release gate' at changelog:check with exit code 1 and NO output. Reproduced locally at the failing commit: the committed changelog still carried an 'Unreleased' section while the generator, rebuilding full history from every release tag, produced the released '2026.11.20' section (the v2026.11.20 tag landed at 12:59Z, after the run's 10:03Z snapshot) - a queued-snapshot release-tag race; current main passes because the release commit regenerated the changelog. The in-repo defect this PR fixes: the wrapper's own byte compare returned 1 without any message, so the deep legs failed silently. Fix: forward --check to the generator and return its verdict, so the gate prints the drift classification and unified diff through the generator's own check path."
   "2026-11-23T15:47:41.651Z",codex-agent,"Revert proof: with only the scripts/changelog.ts change reverted to origin/main, the new regression test fails (5 pass, 1 fail: the CLI --check run produces no 'Changelog is out of date' drift output); with the fix restored the suite is 6/6 pass. The test asserts the drift message, the drift classification, the unified diff markers, that a failing check does not rewrite the file, and that an up-to-date check stays green."
@@ -22,4 +29,5 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   env HOME=$(mktemp -d) GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 node --test --test-concurrency=2 test/changelog.test.ts,project,codex-agent,"2026-11-23T15:47:00.062Z",local_mutation,deep-1123
 docs[1]{path,scope}:
   CHANGELOG.md,project
+close_reason: "Duplicate of the entry for this item, which the changelog already lists. Drift checks delegated to the changelog generator and reported the drift classification and diff."
 body: ""
