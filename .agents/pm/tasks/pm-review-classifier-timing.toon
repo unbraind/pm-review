@@ -2,13 +2,19 @@ id: pm-review-classifier-timing
 title: Apply Fleet CI v2 and remove classifier timing flakiness
 description: "Fleet CI v2 rollout linked to companion pm-cli-website-dyhg. Reuses the classifier flaky-gate investigation: a correct classifier exceeded a fixed 50 ms elapsed bound under shared scheduling. Preserve every gate across quick hosted PR checks and exhaustive local deep checks, including required CodeQL."
 type: Task
-status: in_progress
+status: closed
 priority: 2
 tags[3]: ci,"gh:unbraind/pm-review#88",performance
 created_at: "2026-10-21T15:50:26.310Z"
-updated_at: "2026-11-15T20:01:48.314Z"
+updated_at: "2026-12-28T15:52:28.564Z"
+closed_at: "2026-12-28T15:52:28.518Z"
+completed_at: "2026-11-15T21:48:23.000Z"
 author: codex-agent
 acceptance_criteria: Preserve required checks and all release-gate contracts across quick PR and full deep tiers; keep coverage thresholds unchanged; remove scheduler-sensitive millisecond assertions; validate touched tests and PR CI.
+release: v2026.11.19
+resolution: "Duplicate of the entry for this item, which the changelog already lists. Pull requests run quick required checks, and the full npm and Bun release checks passed at unchanged thresholds in the deep tier on main."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: https://github.com/unbraind/pm-review/actions/runs/51759668430 (checked 2026-12-25)"
 comments[16]{created_at,author,text}:
   "2026-10-21T15:50:35.589Z",codex-agent,"Observed on source commit 92f1c29: full npm release source suite 149/150, no skipped tests; only the existing large-input classifier timing assertion failed at 63.60046 ms. Isolated command node --test --test-name-pattern=\"under 50\" test/review-regressions.test.ts passed 1/1. Coverage measured 100 percent in all four dimensions. No timing or coverage gate was changed. Follow-up only; closeout implementation is tracked separately in pm-review-closeout-verification."
   "2026-10-21T17:38:31.225Z",codex-agent,"Additional scheduling-sensitive observation on ca837cc: isolated-HOME full suite passed 154/155, with the existing severity parser subprocess reaching its 5000 ms deadline before completion. Shared-host load was approximately 68 while this process was restricted to four CPUs and nice 15. CI Node 22 and 26 passed all 155 tests. No timeout, classifier code or coverage threshold was changed; investigate separately alongside the earlier wall-clock classifier observation."
@@ -110,4 +116,5 @@ tests[8]:
 docs[2]{path,scope}:
   docs/ci-tiers.md,project
   README.md,project
+close_reason: "Duplicate of the entry for this item, which the changelog already lists. Pull requests run quick required checks, and the full npm and Bun release checks passed at unchanged thresholds in the deep tier on main."
 body: ""

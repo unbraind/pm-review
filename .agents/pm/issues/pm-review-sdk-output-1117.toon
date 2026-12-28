@@ -2,15 +2,19 @@ id: pm-review-sdk-output-1117
 title: Preserve closeout assertion evidence across SDK output changes
 description: Investigate SDK 2026.11.14 test result output changes and preserve independently executed assertion evidence.
 type: Issue
-status: in_progress
+status: closed
 priority: 1
 tags[1]: "gh:unbraind/pm-review#91"
 created_at: "2026-11-17T18:26:54.052Z"
-updated_at: "2026-11-17T19:20:52.206Z"
+updated_at: "2026-12-28T16:32:50.188Z"
+closed_at: "2026-12-28T15:52:21.198Z"
+completed_at: "2026-11-17T20:56:55.000Z"
 author: codex-sol
+release: v2026.11.19
 repro_steps: Run closeout tests with SDK 2026.11.13 and 2026.11.14.
+resolution: "Duplicate of the entry for this item, which the changelog already lists. Closeout retained independently executed assertion evidence under both supported SDK output formats."
 expected_result: Named fresh assertions remain available for criterion verification.
-actual_result: Commands pass but closeout reports execution_missing.
+actual_result: "Checked on main on 2026-12-23: src/closeout-run.ts:136; test/closeout-evidence.test.ts:1; .agents/pm/issues/pm-review-sdk-output-1117.toon"
 comments[6]{created_at,author,text}:
   "2026-11-17T18:30:59.098Z",codex-sol,"Job 133920462791 reports execution_missing although the linked command passed. Release 2026.11.14 documents quiet passing streams limited to 6 lines and 480 characters (pm-v1mp64); this is intended output projection, not tracker discovery or realpath failure. Request --full-output on hosts from that version, retaining older host compatibility."
   "2026-11-17T18:44:06.542Z",codex-sol,"Validation: npm run typecheck, npm run lint, build and build:test pass. The final pm-linked closeout process/round/main/review selection passes 47 tests with no skips. A disposable consumer on SDK 2026.11.13 passes the new complete-output assertion plus the four reported discovery/symlink/no-git regressions: 5 passed, 0 failed. Regenerated changelog:check passes."
@@ -30,4 +34,5 @@ tests[2]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   node --test test/closeout-evidence.test.ts,project,240,codex-sol,"2026-11-17T18:44:31.858Z",local_mutation,fix/deps-review-1117
 docs[1]{path,scope}:
   docs/sdk-output-1117.md,project
+close_reason: "Duplicate of the entry for this item, which the changelog already lists. Closeout retained independently executed assertion evidence under both supported SDK output formats."
 body: ""

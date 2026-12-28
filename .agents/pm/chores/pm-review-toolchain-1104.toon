@@ -2,11 +2,11 @@ id: pm-review-toolchain-1104
 title: Adopt the November 4 pm review toolchain contracts
 description: "Update https://github.com/unbraind/pm-review/pull/75 and verify current native SDK contracts and stable documentation assertions."
 type: Chore
-status: in_progress
+status: open
 priority: 2
 tags[4]: dependencies,"gh:unbraind/pm-review#75",migration,sdk
 created_at: "2026-11-04T19:16:04.041Z"
-updated_at: "2026-11-04T21:06:22.299Z"
+updated_at: "2026-12-28T15:52:32.843Z"
 author: codex-toolchain-1104
 acceptance_criteria: "Exact current toolchain pins; obsolete fixtures and SDK pin coupling corrected; targeted tests, full coverage, typecheck and lint pass at unchanged thresholds."
 comments[6]{created_at,author,text}:

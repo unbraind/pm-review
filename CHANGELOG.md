@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Track development coverage glob cancellation advisory ([pm-review-coverage-glob-advisory](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-coverage-glob-advisory.toon)) (recorded late, declared release v2026.12.13)
+
+### Other
+
+- Adopt the released reusable Daily Release caller ([pm-review-release-caller-rollout](https://github.com/unbraind/pm-review/blob/main/.agents/pm/tasks/pm-review-release-caller-rollout.toon)) (recorded late, declared release v2026.11.19)
+- Delegate pending changelog drift checks to pm-changelog ([pm-review-z531](https://github.com/unbraind/pm-review/blob/main/.agents/pm/chores/pm-review-z531.toon)) (recorded late, declared release v2026.11.28)
+- Use the unbrained commit identity ([pm-review-identity-unbrained](https://github.com/unbraind/pm-review/blob/main/.agents/pm/chores/pm-review-identity-unbrained.toon)) (recorded late, declared release v2026.11.20)
+
 ## 2026.12.28 - 2026-12-28
 
 ### Dependencies
