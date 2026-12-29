@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Run the Bun gate of CI Deep at quick depth ([pm-review-quick-bun-gate](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-quick-bun-gate.toon))
 - One test takes 52 of 71 minutes in CI Deep ([pm-review-request-model-in-parts](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-request-model-in-parts.toon))
 - The daily issue sync fails as soon as an issue changed ([pm-review-sync-journal-format](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-sync-journal-format.toon))
 
