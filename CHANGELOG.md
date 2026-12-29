@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The daily issue sync fails as soon as an issue changed ([pm-review-sync-journal-format](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-sync-journal-format.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#180](https://github.com/unbraind/pm-review/pull/180))
+
 ## 2026.12.29 - 2026-12-29
 
 ### Security
