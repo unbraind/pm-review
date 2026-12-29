@@ -1,0 +1,23 @@
+id: pm-review-sync-journal-format
+title: The daily issue sync fails as soon as an issue changed
+description: "The workflow pin of pm-github (2026.12.23 or 2026.12.24) cannot read the transaction journals that pm writes since 2026.12.24. The sync stops with: Extension mutation guard pm-github-closure-fence failed before import."
+type: Issue
+status: closed
+priority: 1
+tags: []
+created_at: "2026-12-29T10:44:28.352Z"
+updated_at: "2026-12-29T10:44:35.171Z"
+closed_at: "2026-12-29T10:44:33.897Z"
+completed_at: "2026-12-29T10:44:33.897Z"
+author: claude-orchestrator
+estimated_minutes: 10
+acceptance_criteria: The sync publishes changes of the GitHub issues again
+repro_steps: Run the workflow Sync GitHub issues into pm after an issue changed
+resolution: "Both pm-github workflows move to 2026.12.29, which reads the journals through the SDK (pm-github#448, since 2026.12.26)."
+expected_result: The run is green and opens a pull request with the change
+actual_result: Checked on main after the merge with a run by hand.
+files[2]{path,scope}:
+  .github/workflows/pm-github-closeout.yml,project
+  .github/workflows/pm-github-sync.yml,project
+close_reason: "The daily issue sync fails as soon as an issue changed: repaired"
+body: ""
