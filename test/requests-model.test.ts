@@ -2,7 +2,7 @@ import { testDepth } from './support/depth.ts';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { isDeepStrictEqual } from 'node:util';
 import { canonicalDocument, commitImportedItem, getHistoryPath, getItemPath, locateItem, readHistoryEntries, readLocatedItem, readSettings } from '@unbrained/pm-cli/sdk';
 import { reviewEvidenceRequests, reviewEvidenceRequestsFile } from '../src/requests.ts';
@@ -11,8 +11,8 @@ import { requestsFixture, queue } from './requests-fixture.ts';
 import { richScopeDocument } from './scope-model-fixture.ts';
 import { inFixtureWorkspace } from './helpers.ts';
 
-test('seeded model: random packet/arrival sequences preserve every native field, relationships, whitespace and old-input replays through SDK reads', async t => {
-  const seed = 0x10e71026;
+/** Random sequences on one tracker: each changes an evidence item, and then a packet of now or of before is read back. */
+async function requestSequences(t: TestContext, seed: number, count: number): Promise<void> {
   let state = seed;
   const next = () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return state >>> 0; };
   const { client, cwd, pmRoot, finding, evidence: template, packet } = await requestsFixture(t);
@@ -29,7 +29,7 @@ test('seeded model: random packet/arrival sequences preserve every native field,
   const file = join(cwd, 'requests.json');
   const version = async (id: string) => (await readHistoryEntries(getHistoryPath(pmRoot, id), id)).length;
   let operations = 0; let comparisons = 0; let satisfied = 0; let replays = 0;
-  for (let sequence = 0; sequence < testDepth(500); sequence++) {
+  for (let sequence = 0; sequence < count; sequence++) {
     const initial = queue(await reviewEvidenceRequests(client, { ...packet, select: [packet.select[0]] }));
     const binding: EvidenceRequestInput = { ...packet, select: [packet.select[0]], arrivals: [{ request: initial.requests[0].key, item: evidence, version: await version(evidence), field: 'files', index: 0 }] };
     packets.push({ input: binding, targetVersion: await version(finding) });
@@ -67,10 +67,17 @@ test('seeded model: random packet/arrival sequences preserve every native field,
     assert.equal(await readFile(getHistoryPath(pmRoot, evidence), 'utf8'), history);
     if (sequence % 50 === 0) assert.deepEqual(await reviewEvidenceRequests(client, JSON.parse(text)), result);
     comparisons++;
-    if ((sequence + 1) % 100 === 0) t.diagnostic(`${sequence + 1}/${testDepth(500)} request sequences checked`);
+    if ((sequence + 1) % 100 === 0) t.diagnostic(`${sequence + 1}/${count} request sequences checked`);
   }
   assert.ok(fields.length >= 75, `Only ${fields.length} native fields seeded`);
-  assert.ok(replays > testDepth(500) / 5);
+  assert.ok(replays > count / 5);
   assert.ok(satisfied > 0);
-  t.diagnostic(`seed=${seed}; sequences=${testDepth(500)}; operations=${operations}; comparisons=${comparisons}; native fields=${fields.length}; older source value replays=${replays}; satisfied=${satisfied}; old packet/arrival replays, SDK/file parity and read-back state preserved`);
-});
+  t.diagnostic(`seed=${seed}; sequences=${count}; operations=${operations}; comparisons=${comparisons}; native fields=${fields.length}; older source value replays=${replays}; satisfied=${satisfied}; old packet/arrival replays, SDK/file parity and read-back state preserved`);
+}
+
+// Every sequence makes the histories longer, and the next one slower. Parts with a tracker of their own do the same work in half the time.
+const SEQUENCES = testDepth(500), PART = 100;
+for (let first = 0; first < SEQUENCES; first += PART) {
+  const count = Math.min(PART, SEQUENCES - first), seed = (0x10e71026 + first * 0x9e3779) >>> 0;
+  test(`seeded model: random packet/arrival sequences ${first + 1} to ${first + count} preserve every native field, relationships, whitespace and old-input replays through SDK reads`, t => requestSequences(t, seed, count));
+}

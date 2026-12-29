@@ -1,0 +1,24 @@
+id: pm-review-request-model-in-parts
+title: One test takes 52 of 71 minutes in CI Deep
+description: "The model of packets and arrivals runs 500 random sequences on two items. Every sequence adds to their histories, so each one takes longer than the one before: 1.2 seconds at the start and more than twice that after 100 of them. In the last CI Deep run the test took 52 minutes."
+type: Issue
+status: closed
+priority: 2
+tags: []
+created_at: "2026-12-29T17:27:21.051Z"
+updated_at: "2026-12-29T17:27:26.029Z"
+closed_at: "2026-12-29T17:27:24.981Z"
+completed_at: "2026-12-29T17:27:24.981Z"
+author: claude-orchestrator
+estimated_minutes: 40
+acceptance_criteria: The 500 sequences and all checks run in clearly less time
+repro_steps: gh run list -R unbraind/pm-review --workflow 'CI Deep'; read the time of the test
+resolution: "The sequences run in parts of 100, each with a tracker of its own and another seed. At quick depth it stays one part with 50 sequences."
+expected_result: The test takes a few minutes
+actual_result: "All 500 sequences pass at full depth locally, each part in about 80 seconds."
+files[1]{path,scope}:
+  test/requests-model.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm run build && node --test test/requests-model.test.ts,project,claude-orchestrator,"2026-12-29T17:27:24.008Z",local_mutation,perf/models-in-parts
+close_reason: "One test takes 52 of 71 minutes in CI Deep: repaired"
+body: ""
