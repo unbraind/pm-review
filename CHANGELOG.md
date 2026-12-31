@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.31 - 2026-12-31
+
+### Closed
+
+- Closed: Daily gated issue sync is failing ([pm-review-github-d686d81c4a08-181](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-github-d686d81c4a08-181.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#188](https://github.com/unbraind/pm-review/pull/188))
+
 ## 2026.12.30 - 2026-12-30
 
 ### Fixed
