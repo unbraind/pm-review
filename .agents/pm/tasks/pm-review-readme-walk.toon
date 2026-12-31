@@ -2,13 +2,18 @@ id: pm-review-readme-walk
 title: Make the pm-review README runnable from a fresh project
 description: "Run the published and packed README walks, fix extension defects they expose, and distinguish offline commands from live examples."
 type: Task
-status: open
+status: closed
 priority: 2
 tags: []
 created_at: "2026-12-31T14:38:25.279Z"
-updated_at: "2026-12-31T14:43:22.281Z"
+updated_at: "2026-12-31T15:18:49.744Z"
+closed_at: "2026-12-31T15:18:49.611Z"
+completed_at: "2026-12-31T15:18:49.611Z"
 author: codex-agent
 acceptance_criteria: The packed README reaches the end with zero failing shell commands. README and release gates are recorded.
+resolution: One simple setup; commands that need GitHub or a real pull request are text with one sentence about what they need. A missing GitHub token gives an error with code and next steps instead of a plain message.
+expected_result: A new user can copy the shell blocks one after the other.
+actual_result: "Walk with the packed build and without an author in the shell: 0 failures, last block 3. CI passes on Node 22 and 26."
 comments[3]{created_at,author,text}:
   "2026-12-31T14:38:52.912Z",codex-agent,The published README walk reproduced 22 failures. I will separate live and placeholder commands from a fresh-project example and verify the actual extension diagnostics and project-default attribution in a plain tracker.
   "2026-12-31T14:42:26.818Z",codex-agent,"Missing GitHub credentials used the generic command_failed error with advice to adjust tracker state. Token resolution now provides github_auth_required and recovery steps. The focused token test failed when only src/github.ts was restored in a disposable copy and passed with the fix. The archive test still executes the same guarded script, which is marked as a source-checkout example."
@@ -21,4 +26,5 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   node --test --test-concurrency=2 test/github.test.ts test/readme.test.ts test/release-approval.test.ts,project,codex-agent,"2026-12-31T14:42:25.361Z",local_mutation,docs/readme-walk
 docs[1]{path,scope}:
   README.md,project
+close_reason: Every shell block of the README runs in a fresh demo project; the walk went from 22 failures to none.
 body: ""

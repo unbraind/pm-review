@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Other
+
+- Make the pm-review README runnable from a fresh project ([pm-review-readme-walk](https://github.com/unbraind/pm-review/blob/main/.agents/pm/tasks/pm-review-readme-walk.toon))
+
 ### Dependencies
 
 - Bump the pm-toolchain group with 2 updates ([#192](https://github.com/unbraind/pm-review/pull/192))
