@@ -589,8 +589,18 @@ test('resolves the token from GITHUB_TOKEN, then GH_TOKEN, then gh', () => {
   equal(resolveGitHubToken({ GITHUB_TOKEN: '   ', GH_TOKEN: 't2' }, () => null), 't2');
   equal(resolveGitHubToken({ GH_TOKEN: ' t2 ' }, () => null), 't2');
   equal(resolveGitHubToken({}, () => 'gh-token'), 'gh-token');
-  throws(() => resolveGitHubToken({}, () => null), /no GitHub token available/);
-  throws(() => resolveGitHubToken({}, () => ''), /no GitHub token available/);
+  const missingToken = {
+    message: 'No GitHub token available',
+    exitCode: 2,
+    code: 'github_auth_required',
+    context: {
+      code: 'github_auth_required',
+      required: 'Authenticate to GitHub with an account that can access the pull request.',
+      nextSteps: ['Set GITHUB_TOKEN or GH_TOKEN, or run `gh auth login`, then retry.'],
+    },
+  };
+  throws(() => resolveGitHubToken({}, () => null), missingToken);
+  throws(() => resolveGitHubToken({}, () => ''), missingToken);
   equal(ghAuthToken(() => '  gh-token  '), 'gh-token');
   equal(ghAuthToken(() => {
     throw new Error('gh missing');
