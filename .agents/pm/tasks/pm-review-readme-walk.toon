@@ -1,0 +1,24 @@
+id: pm-review-readme-walk
+title: Make the pm-review README runnable from a fresh project
+description: "Run the published and packed README walks, fix extension defects they expose, and distinguish offline commands from live examples."
+type: Task
+status: open
+priority: 2
+tags: []
+created_at: "2026-12-31T14:38:25.279Z"
+updated_at: "2026-12-31T14:43:22.281Z"
+author: codex-agent
+acceptance_criteria: The packed README reaches the end with zero failing shell commands. README and release gates are recorded.
+comments[3]{created_at,author,text}:
+  "2026-12-31T14:38:52.912Z",codex-agent,The published README walk reproduced 22 failures. I will separate live and placeholder commands from a fresh-project example and verify the actual extension diagnostics and project-default attribution in a plain tracker.
+  "2026-12-31T14:42:26.818Z",codex-agent,"Missing GitHub credentials used the generic command_failed error with advice to adjust tracker state. Token resolution now provides github_auth_required and recovery steps. The focused token test failed when only src/github.ts was restored in a disposable copy and passed with the fix. The archive test still executes the same guarded script, which is marked as a source-checkout example."
+  "2026-12-31T14:43:19.420Z",codex-agent,"Published baseline: 22 failures through block 18. Revised text: zero failures through block 3 with both registry and locally packed installs. All nine GitHub file links exist on main. Packed ingest and local verdict history use the project default agent-a with PM_AUTHOR unset. The linked focused command passed 78 tests, including the archive and release README checks."
+files[3]{path,scope}:
+  src/github.ts,project
+  test/github.test.ts,project
+  test/readme.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/github.test.ts test/readme.test.ts test/release-approval.test.ts,project,codex-agent,"2026-12-31T14:42:25.361Z",local_mutation,docs/readme-walk
+docs[1]{path,scope}:
+  README.md,project
+body: ""

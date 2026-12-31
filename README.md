@@ -1,39 +1,41 @@
 # pm-review
 
-Bot review threads become durable pm context. Each thread, bot review body and bot issue comment is a typed `ReviewFinding` item. A fix or refusal keeps its reasoning beside the original finding, so the next agent can retrieve precedent with `pm search` or `pm review precedents`. Round completion becomes an exact-head query with an exit status.
+pm-review helps teams using [pm](https://github.com/unbraind/pm-cli) track review findings and decisions. It imports GitHub bot reviews or review artifacts and checks whether a pull request's current commit has finished review.
 
-Project management = context management.
+## Installation
 
-## Install and release approval
+Install pm first and use Node 22.18 or later. Open a new terminal in a folder outside any pm project and any Git repository, and use it for every shell block.
 
-In an initialized pm project, choose npm or Bun to install and activate the extension from the registry.
-
-```sh
-npm install pm-review @unbrained/pm-cli
-npx --no-install pm package install ./node_modules/pm-review
+```bash
+unset PM_PATH PM_AUTHOR
+mkdir pm-review-demo && cd pm-review-demo &&
+  pm init demo --author agent-a --defaults --agent-guidance skip &&
+  pm package install npm:pm-review --project
 ```
 
-```sh
-bun add pm-review @unbrained/pm-cli
-bunx --bun --no-install pm package install ./node_modules/pm-review
+To repeat the guide, delete `pm-review-demo`, open a new terminal and start again with the setup.
+
+This block creates the demo item and its acceptance criterion.
+
+```bash
+pm create --id api-response --title "Document invalid input" --ac "Describe the error response for invalid input"
 ```
 
-If the pm host is already installed, it can install and activate the extension directly.
+The `id` in the `pm create` output is `demo-api-response`. Check its criterion coverage.
 
-```sh
-pm package install npm:pm-review
-pm review --help
+```bash
+pm review coverage demo-api-response --json
 ```
 
-The package exports its SDK through `main` and `types` and registers commands
-with pm. It has no standalone `bin`: use `npx pm` or `bunx --bun pm` through
-the installed host. npm/Bun dependency installation alone does not activate it.
+The criterion starts as `unreviewed`. See [criterion review coverage](#criterion-review-coverage) for recording a judgment.
+
+The SDK entry points are `main` and `types`. After an npm or Bun dependency install, activate it with `pm package install ./node_modules/pm-review --project` through the installed pm host.
 
 ### Local archive
 
-To evaluate a source commit, start in the checkout and install the packed archive in a fresh consumer directory.
+This maintainer script packs the checkout and verifies the installed version in a fresh directory.
 
-```sh
+```text
 (
   npm ci || exit 1
   tarball=$(npm pack --silent) && test -n "$tarball" && test -f "$tarball" || exit 1
@@ -59,21 +61,21 @@ Trusted publishers created after September 3, 2026 default to
 `npm stage publish` only. `PM_RELEASE_APPROVED=true` gates daily and manual
 releases on `main`. The trusted publisher authorizes the workflow to publish to npm through OIDC. The workflow publishes with provenance.
 
-Requires Node 22.18 or later and PM CLI/SDK 2026.10.13 or later. Authentication follows pm-github: `GITHUB_TOKEN`, then `GH_TOKEN`, then `gh auth token`. Credentials stay in memory and never appear in receipts. The endpoint is GitHub.com; redirects are refused and each network request has a deadline.
-
 ## Import
 
-```sh
-pm review import --repo unbraind/pm-rl --pr 68
-pm review import --repo unbraind/pm-rl --pr 68 --json
+For GitHub examples, use a real PR with read access through `GITHUB_TOKEN`, `GH_TOKEN` or `gh auth token`, in that order. Credentials stay in memory. Requests to GitHub.com have deadlines and refuse redirects.
+
+```text
+pm review import --repo OWNER/REPOSITORY --pr PR_NUMBER
+pm review import --repo OWNER/REPOSITORY --pr PR_NUMBER --json
 ```
 
-Example structured output (counts depend on the PR snapshot):
+Example receipt with counts for one snapshot:
 
 ```json
 {
-  "repo": "unbraind/pm-rl",
-  "pr": 68,
+  "repo": "example/package",
+  "pr": 1,
   "head": "14669bcf58229e7226eed958470babc06c88d570",
   "created": 50,
   "updated": 0,
@@ -83,9 +85,9 @@ Example structured output (counts depend on the PR snapshot):
 }
 ```
 
-The item array above is shortened to the first of 50 identities from read-only acceptance; actual output includes every imported identity. Re-importing the same nodes creates zero duplicates and updates source text, resolution and provenance while preserving explicit local verdicts, reasons, commits and audit comments. Import-assigned classifications are refreshed from the current source, so a notice that becomes actionable returns to `pending`.
+The full receipt lists every imported identity. Re-import updates source content, resolution and provenance without duplicating nodes or changing local decisions and their evidence. Source classifications refresh, so a notice that becomes actionable returns to `pending`.
 
-All GitHub connections are paginated, including nested thread replies, reactions and check runs. A changed PR head or incomplete/malformed response aborts the snapshot before import. One item represents a bot thread using its thread node id and first bot finding. Subsequent replies remain available for application and vote checks. Nonempty bot review bodies and bot issue comments use their own node ids. Human-only threads and empty review bodies are not imported as bot findings.
+Import paginates replies, reactions, checks and all other connections. A changed head or incomplete or malformed response aborts import. Each thread with a bot finding becomes one `ReviewFinding` keyed by the thread id. Replies support application and vote checks. Bot review bodies and issue comments with content use their own node ids.
 
 Fields are namespaced as `review_*`: bot, kind, path, line, severity, summary, URL, node id, original head, verdict, verdict source, resolved state, repository, PR, thread id, decision reason and decision commit. Every import also links the observed PR commits in the body and metadata. `review_line=0` means GitHub supplied no line. Unknown severity is explicit. CodeRabbit, Greptile, Gemini and Sourcery severity/priority markers are parsed when available.
 
@@ -95,40 +97,24 @@ Rate-limit notices, ended trials, failed/skipped reviews, full-review confirmati
 
 ## Verdict
 
-```sh
-pm review verdict sample-gh-685da68fb5e0aeb61aa0b653 refuse \
-  --repo unbraind/pm-rl --pr 68 \
-  --reason "The existing schema validates this input before any write"
-```
+Use the imported item id and its original repository and PR.
 
 ```text
-item: sample-gh-685da68fb5e0aeb61aa0b653
-verdict: refuse
-applied: false
-replied: false
-reacted: false
-resolved: false
+pm review verdict FINDING_ID refuse \
+  --repo OWNER/REPOSITORY --pr PR_NUMBER \
+  --reason "The existing schema validates this input before any write"
 ```
 
 The `review_verdict_source` field distinguishes `import` classifications from `local` decisions. Legacy findings with a decision reason, decision commit or final actionable verdict retain their local decision; undecided legacy notices are reclassified on import.
 
-Every verdict requires a nonempty reason. The command records an idempotent pm comment and typed decision fields. An optional `--commit <sha>` links the implementing or explanatory commit. Without `--apply`, it changes only the local tracker and does not need a GitHub token.
+A verdict records a required reason and optional commit in typed fields and an idempotent pm comment. The receipt reports whether the command applied, replied, reacted or resolved. Without `--apply` it writes locally and needs no GitHub token.
 
-For an authorized thread action:
-
-```sh
-pm review verdict sample-gh-685da68fb5e0aeb61aa0b653 fix \
-  --repo example/package --pr 1 \
-  --reason "Added validation before persistence" --commit aaaaaaa --apply
-```
+To apply a verdict, use an account with permission to act on the GitHub thread.
 
 ```text
-item: sample-gh-685da68fb5e0aeb61aa0b653
-verdict: fix
-applied: true
-replied: true
-reacted: true
-resolved: true
+pm review verdict FINDING_ID fix \
+  --repo OWNER/REPOSITORY --pr PR_NUMBER \
+  --reason "Added validation before persistence" --commit aaaaaaa --apply
 ```
 
 `--apply` checks the live thread and authenticated account, posts the reason as a marked reply, adds 👍 for `fix`, `informational`, `duplicate` or `stale` and 👎 for `refuse`, then resolves the thread. Repeating the same decision checks its exact marked reply and that account's reactions; existing replies, reactions and resolutions are retained without duplicate writes. A partial network failure can be retried with the same decision. The local decision is durable before remote actions begin. Successful application closes the finding with the verdict, reason and commit evidence through one SDK close call; partial failures leave actionable items active for retry. Applying `fix` requires `--commit`. `fixed` and `refused` are accepted aliases for `fix` and `refuse`. Local verdicts without `--apply` do not close actionable findings.
@@ -146,10 +132,12 @@ Application is supported for final verdicts on all imported findings. A pending 
 
 ## Respond and status
 
-```sh
-pm review respond --repo example/package --pr 1 --json
-pm review respond --repo example/package --pr 1 --apply --json
-pm review status --repo example/package --pr 1 --json
+These commands read a real GitHub PR and its imported findings. Use `--apply` only with permission to write to the PR.
+
+```text
+pm review respond --repo OWNER/REPOSITORY --pr PR_NUMBER --json
+pm review respond --repo OWNER/REPOSITORY --pr PR_NUMBER --apply --json
+pm review status --repo OWNER/REPOSITORY --pr PR_NUMBER --json
 ```
 
 `respond` defaults to dry-run and lists every planned reply, vote and optional resolution. It reads the complete PR and tracker before writing anything. Replies use only recorded final verdicts and reasons; `fix` also requires and includes its fixing SHA. Source bot text is never echoed. Unsafe reasons containing mentions, private paths, credential patterns or hidden markup abort the plan before any writes. Correct the local verdict and retry. A hidden marker from the authenticated account binds the finding ID to a 16-character SHA-256 fingerprint of the recorded verdict, reason and fix commit. An unchanged decision stays answered even if surrounding reply text changes. Changed decisions receive a new reply explicitly superseding the earlier one; earlier replies remain as an audit trail. Legacy finding-ID markers without a fingerprint count as stale and receive a superseding reply on the next apply. A retry after a partial failure resumes remaining actions without reposting a current marked reply. Concurrent invocations should be serialized: GitHub does not offer an atomic marker-based reply mutation.
@@ -159,17 +147,19 @@ and skipped by response/status requirements. Their lineage evidence stays intact
 and live siblings retain the shared verdict. A source that reappears becomes
 eligible again; missing sources without verified withdrawal still fail safely.
 
-Every nonempty contribution by a configured review bot is voted independently, including thread follow-ups, review bodies and issue comments. An existing thumbs-up or thumbs-down from the authenticated account counts as voted; other accounts and other reaction types do not. Review content receives 👍, including fixed findings and reasoned refusals. Unavailable-review notices receive 👎. Human contributions are excluded. No local tracker fields are changed by this command.
+Every nonempty contribution by a configured review bot is voted independently, including thread follow-ups, review bodies and issue comments. Only the authenticated account’s existing 👍 or 👎 counts. Review content receives 👍 and unavailable-review notices receive 👎. Human contributions are excluded. The command leaves the local tracker unchanged.
 
 `--resolve` optionally resolves threads with final recorded decisions; default off lets services such as CodeRabbit resolve after re-review. `--bots` replaces the default comma-separated service list (CodeRabbit, Greptile, Gemini, Sourcery, Copilot, Codex, Cubic and Qodo); names ignore case and an optional `[bot]` suffix. Only accounts recognized as bots by the existing transport are eligible. `--notice-pattern` adds a case-insensitive regular expression to the built-in notice classifier. Both policy flags are also available on `status`.
 
-`status` lists unvoted bot items, imported findings without final decisions, recorded thread verdicts without marked replies, `stale_replies` for findings with only outdated or legacy markers, and all unresolved threads, including human threads. It reuses `round` for completed CodeRabbit review evidence on the exact current head. Exit code is `0` only when those lists are empty and that review is complete. Automatic informational imports do not require a local verdict. Historical resolved threads without imported decisions do not require retroactive import; imported decisions require a marker matching their current decision fingerprint. Missing replies and stale replies are separate lists; stale replies block the gate until a current reply exists. Use `round` as well when gating CI checks and import completeness. Authentication, complete pagination and failure handling are shared with the existing client; partial data produces an error rather than a clear status. Both commands operate on behalf of the authenticated account.
+`status` lists unvoted bot items, imported findings without final decisions, recorded thread verdicts without marked replies, `stale_replies` for findings with only outdated or legacy markers, and all unresolved threads, including human threads. It reuses `round` for completed CodeRabbit review evidence on the exact current head. Exit code is `0` only when those lists are empty and that review is complete. Automatic informational imports do not require a local verdict. Historical resolved threads without imported decisions do not require retroactive import; imported decisions require a marker matching their current decision fingerprint. Missing replies and stale replies are separate lists; stale replies block the gate until a current reply exists. Use `round` as well when gating CI checks and import completeness. Partial GitHub data returns an error.
 
 ## Reconcile
 
-```sh
-pm review reconcile --repo unbraind/pm-review --pr 1 --dry-run --json
-pm review reconcile --repo unbraind/pm-review --pr 1 --json
+Reconcile requires read access to a real GitHub PR with imported findings.
+
+```text
+pm review reconcile --repo OWNER/REPOSITORY --pr PR_NUMBER --dry-run --json
+pm review reconcile --repo OWNER/REPOSITORY --pr PR_NUMBER --json
 ```
 
 Reconcile reads live GitHub state and closes active findings from resolved bot threads, fixed or dismissed linked code-scanning alerts, and merged PRs. Informational source context is closed as well, including legacy notices. The receipt lists planned closures and their evidence, plus before/after active finding counts. `--dry-run` writes nothing and reports zero applied closures. Repeating an applied reconciliation produces zero further closures and no new closure history.
@@ -180,15 +170,17 @@ Import-derived closed notices reopen if their source becomes actionable on re-im
 
 ## Round
 
-```sh
-pm review round --repo unbraind/pm-rl --pr 68 --json
-pm review round --repo unbraind/pm-rl --pr 68 --compact
+Round requires read access to a real GitHub PR.
+
+```text
+pm review round --repo OWNER/REPOSITORY --pr PR_NUMBER --json
+pm review round --repo OWNER/REPOSITORY --pr PR_NUMBER --compact
 ```
 
 Example compact host-rendered output:
 
 ```text
-"review unbraind/pm-rl#68 head=14669bcf58229e7226eed958470babc06c88d570 complete=false checks=pending coderabbit=finished unresolved=0 unvoted=0 pending=14 unimported=0"
+"review example/package#1 head=14669bcf58229e7226eed958470babc06c88d570 complete=false checks=pending coderabbit=finished unresolved=0 unvoted=0 pending=14 unimported=0"
 ```
 
 The full TOON/JSON receipt keeps unresolved thread ids and adds `unresolved_thread_details` with the item id, bot, current path/line, severity and one-line summary for each blocker. An unimported or human-only thread has a null item id. It also lists bot comments without a PR-author reaction, pending pm item ids and missing import node ids. Exit code `0` means complete; `1` means incomplete. With both `--compact` and global `--json`, JSON retains the complete receipt.
@@ -207,19 +199,23 @@ The gate reads GitHub again each time. A local `review_resolved` field is never 
 
 ## Find
 
-```sh
+Use a thread id or source comment URL from a review you imported.
+
+```text
 pm review find --thread PRRT_example
 pm review find --thread https://github.com/example/package/pull/1#discussion_r1 --json
 ```
 
-Lookup reads the complete local tracker, including terminal items, and returns matching items without GitHub authentication. Thread ids and imported source comment URLs identify the durable item directly. No matches returns an empty item list.
+Lookup searches the complete local tracker, including terminal items. It needs no GitHub credentials and returns an empty list when nothing matches.
 
 ## Precedents
 
-```sh
+Search after importing findings and recording decisions.
+
+```text
 pm review precedents "schema validation"
-pm review precedents "schema validation" --repo unbraind/pm-rl
-pm review precedents "schema validation" --repo unbraind/pm-rl --pr 68 --json
+pm review precedents "schema validation" --repo OWNER/REPOSITORY
+pm review precedents "schema validation" --repo OWNER/REPOSITORY --pr PR_NUMBER --json
 pm search "validation" --type ReviewFinding
 ```
 
@@ -244,14 +240,16 @@ Precedents search `fix` and `refuse` items across the complete tracker, includin
 
 ## Development and evidence
 
-```sh
+Run these checks in a source checkout.
+
+```text
 npm run release:check
 bun run release:check
 npm run test:install
 npm run changelog:full
 ```
 
-The release gates enforce typechecking, fleet ESLint/jscpd/docstrings, statement/branch/function/line coverage at 100%, production audit, package allowlist, generated changelog, publish attestation and packed npm/Bun acceptance. Coverage includes authored executable source and package tooling, with source-inventory reconciliation and invalidation of failed reports. Tests use real temporary PM trackers without SDK mocks. Public read-only GitHub fixtures are recorded from pm-rl#68; fixture metadata records the capture head and operations without tokens. Synthetic mutations exercise apply without changing a real PR.
+Release gates check types, ESLint, duplication, docstrings, 100% statement/branch/function/line coverage, production audit, package contents, changelog, publish attestation and packed npm/Bun acceptance. Coverage checks the source inventory and invalidates failed reports. Tests use real temporary trackers, recorded credential-free GitHub fixtures and synthetic mutations.
 
 Implementation and acceptance receipts live in this package's `.agents/pm` tracker. Its epic links companion `pm-cli-website-ox5m`. Items remain open for orchestrator verification.
 
@@ -266,7 +264,7 @@ work. It compares item criteria with fresh linked tests and checks for weakened
 policies, skipped/focused/deleted tests and unexecuted changed functions.
 `--revert-check` additionally requires a behavioral test failure after source
 restoration in a disposable copy. The command never closes or updates the item.
-See [evidence binding, limitations and examples](docs/closeout.md).
+See [evidence binding, limitations and examples](https://github.com/unbraind/pm-review/blob/main/docs/closeout.md).
 
 ## Without git
 
@@ -292,20 +290,17 @@ review attention and which remain unreviewed. Declare risk criteria in the same
 who-finished gate; it does not replace core assurance contracts or `review closeout`
 proof. A `reviewed` judgment means attention, never correctness, approval or readiness.
 
-```sh
-pm review coverage sample-task --json
-# Copy the revision and AC identifier from that result, then explicitly assess:
-pm review cover sample-task --revision HASH --criterion AC1 \
-  --evidence imported-finding-id --excerpt 'Validate the input before writing.' \
+For a real item, take the revision and criterion id from `pm review coverage`.
+Use the id of a substantive imported GitHub finding and quote an exact excerpt
+from it. Run `pm review coverage ITEM_ID` again to see the recorded judgment.
+
+```text
+pm review cover ITEM_ID --revision REVISION --criterion AC1 \
+  --evidence FINDING_ID --excerpt 'Validate the input before writing.' \
   --judgment reviewed --reason 'Reviews the invalid input boundary'
-pm review coverage sample-task
 ```
 
-The typed SDK exports `reviewCoverage`, `coverCriterion`, `CoverageResult` and
-`CoverOptions`. TOON is the host default; `--json` returns the same compact shape.
-Review bodies and excerpts are omitted from the map, while reasons, author/date,
-reviewer and source links remain attributable. Refusals carry stable codes and
-remedies. [Contract, SDK example and limitations](docs/criterion-coverage.md).
+The SDK exports `reviewCoverage`, `coverCriterion`, `CoverageResult` and `CoverOptions`. TOON and JSON include reasons, author/date, reviewer and source links and omit bodies and excerpts. Refusals include codes and remedies. [Contract, SDK example and limitations](https://github.com/unbraind/pm-review/blob/main/docs/criterion-coverage.md).
 
 ## Cross-provider finding lineage
 
@@ -320,7 +315,9 @@ refuse confirmation regardless of origin; invalid links produce diagnostics whil
 review work continues. SDK withdrawal requires `snapshotComplete: true` and an
 unfiltered snapshot; partial imports never infer source withdrawal.
 
-```sh
+Use two imported finding ids and the revision returned by the proposal.
+
+```text
 pm review lineage observation-a --with observation-b --json
 pm review lineage observation-a --with observation-b --confirm \
   --revision HASH --reason 'Both identify the same unchecked write boundary'
@@ -330,7 +327,7 @@ pm review lineage observation-b
 The exported `findingLineage` SDK operation returns the same compact TOON/JSON
 shape, with typed refusal codes and remedies. It works without git or provider
 access on previously imported observations. See the [SDK example, identity and
-withdrawal contract](docs/finding-lineage.md).
+withdrawal contract](https://github.com/unbraind/pm-review/blob/main/docs/finding-lineage.md).
 
 ## Provider-neutral review artifacts
 
@@ -339,10 +336,9 @@ withdrawal contract](docs/finding-lineage.md).
 GitHub credentials are unnecessary. Existing `pm review import --repo ... --pr ...`
 remains the live GitHub adapter with its current completion semantics.
 
-Start with [the complete envelope example](examples/review-evidence.json):
+Use a local file or a reachable URL and the SHA-256 digest from a trusted source. See [the complete envelope example](https://github.com/unbraind/pm-review/blob/main/examples/review-evidence.json).
 
-```sh
-# Verify the bytes against a digest obtained from the artifact's trusted source.
+```text
 pm review ingest --file review-evidence.json --sha256 VERIFIED_SHA256
 pm review ingest --url https://reviews.example.org/export/42 --sha256 VERIFIED_SHA256 --json
 ```
@@ -396,8 +392,8 @@ if (!receipt.ok) console.error(receipt.refusal.code, receipt.refusal.remedy);
 
 Use the item id returned by ingestion to record a local decision:
 
-```sh
-pm review verdict sample-ev-IDENTITY refuse --reason 'The contract already defines this behavior' --json
+```text
+pm review verdict FINDING_ID refuse --reason 'The contract already defines this behavior' --json
 ```
 
 Envelope item ids derive from the provider, origin, artifact, revision and finding
@@ -430,12 +426,11 @@ storage or locking implementation.
 
 ## Revision-scoped review carry-forward
 
-Capture explicitly reviewed native item fields and evidence at verified history
-versions, then compare their digests with a new artifact:
+Use the linked selection example to identify reviewed fields and evidence at verified history versions. Capture their digests, then compare against the current artifact.
 
-```sh
-pm review scope sample-task --file selection.json --json > baseline.json
-pm review carry-forward sample-task --file baseline.json --json
+```text
+pm review scope ITEM_ID --file selection.json --json > baseline.json &&
+  pm review carry-forward ITEM_ID --file baseline.json --json
 ```
 
 Unrelated edits preserve unaffected obligations as attention. Changed criteria,
@@ -448,7 +443,7 @@ unsafe history versions receive `scope_invalid` before tracker reads. A second
 evidence revision probe detects replays that restore older bytes between passes.
 Reads remain observational and never reserve the tracker against later edits.
 
-[Selection example, typed SDK, refusals and concurrency semantics](docs/review-carry-forward.md).
+[Selection example, typed SDK, refusals and concurrency semantics](https://github.com/unbraind/pm-review/blob/main/docs/review-carry-forward.md).
 
 Every workflow job granted write permissions, including CodeQL, Dependabot and
 reusable workflow calls, requires the exact repository `unbraind/pm-review`.
@@ -471,8 +466,8 @@ The read-only `reviewConflicts(client, { schema: 'review-conflicts/v1', item,
 revision })` SDK returns compact JSON/TOON packets, typed refusals with remedies,
 and explicit skip receipts. It works without git or provider access. A successful
 process exit reports an observation, including a conflict, with resolution always
-unverified. [Contracts and limits](docs/conflicting-verdicts.md) ·
-[Typed example](examples/conflicting-verdicts.ts).
+unverified. [Contracts and limits](https://github.com/unbraind/pm-review/blob/main/docs/conflicting-verdicts.md) ·
+[Typed example](https://github.com/unbraind/pm-review/blob/main/examples/conflicting-verdicts.ts).
 
 ## Targeted evidence requests
 
@@ -482,8 +477,8 @@ or criterion gap. The typed `reviewEvidenceRequests(client, packet)` SDK returns
 the same bounded queue, explicit revision-bound arrival receipts, typed refusals
 with remedies, exact UTF-8 JSON/TOON budgets, minimum-budget refusals, and exact
 omissions. Arrival records acquisition and leaves
-approval unverified. See the [packet example](examples/review-requests.json) and
-[request and arrival contract](docs/evidence-requests.md).
+approval unverified. See the [packet example](https://github.com/unbraind/pm-review/blob/main/examples/review-requests.json) and
+[request and arrival contract](https://github.com/unbraind/pm-review/blob/main/docs/evidence-requests.md).
 
 GitHub issue sync uses `changelog:automation` to run the same full generation
 policy that the package changelog check verifies. Reusable workflow defaults

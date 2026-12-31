@@ -11,6 +11,7 @@
  * without touching the network.
  */
 import { execFileSync } from 'node:child_process';
+import { createPmCliExpectedError } from '@unbrained/pm-cli/sdk';
 import type { Check, Commit, Contribution, GitHubTransport, PullRequest, Reaction, Review, ReviewThread, SourceLifecycle } from './types.ts';
 
 /** Fixed production GraphQL endpoint; it is never configurable. */
@@ -407,7 +408,13 @@ export function resolveGitHubToken(env: TokenEnv, ghToken: () => string | null):
   const fromEnv = readEnvToken(env.GITHUB_TOKEN) ?? readEnvToken(env.GH_TOKEN);
   if (fromEnv !== null) return fromEnv;
   const fromGh = ghToken();
-  if (fromGh === null || fromGh === '') throw new Error('github transport: no GitHub token available; set GITHUB_TOKEN or GH_TOKEN or run `gh auth login`');
+  if (fromGh === null || fromGh === '') throw createPmCliExpectedError('No GitHub token available', {
+    context: {
+      code: 'github_auth_required',
+      required: 'Authenticate to GitHub with an account that can access the pull request.',
+      nextSteps: ['Set GITHUB_TOKEN or GH_TOKEN, or run `gh auth login`, then retry.'],
+    },
+  });
   return fromGh;
 }
 
