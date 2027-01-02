@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Name pm 2026.10.14 as the oldest supported version ([pm-review-minimum-pm](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-minimum-pm.toon))
+- Require pm 2026.10.14, because older versions cannot install the package ([pm-review-minimum-pm](https://github.com/unbraind/pm-review/blob/main/.agents/pm/issues/pm-review-minimum-pm.toon))
 
 ### Security
 
