@@ -25,16 +25,18 @@ export const REVIEW_FIELDS: SchemaFieldDefinition[] = [
 
 /** Ensure persisted schema remains readable by pm search even without an active extension. */
 export async function ensureReviewSchema(client: PmClient): Promise<void> {
-  const schema = await client.schemaList();
+  // Everything is looked at before anything is written, so a refusal leaves no part of the schema behind.
+  const schema = await client.schemaList(), { fields } = await client.schemaListFields();
+  const missing = REVIEW_FIELDS.filter(/** Match persisted fields by canonical metadata name. */ field => {
+    const existing = fields.find(/** Compare the stored key with the field of the package. */ definition => definition.key === field.name);
+    if (existing && existing.type !== field.type) throw new Error(`Incompatible schema field: ${field.name}`);
+    return !existing;
+  });
   if (!schema.custom.some(/** Persist the package type independently of runtime registration. */ type => type.name === REVIEW_TYPE.name)) {
     await client.schemaAddType(REVIEW_TYPE.name, { folder: REVIEW_TYPE.folder, description: REVIEW_TYPE.description });
   }
-  const fields = await client.schemaListFields();
-  for (const field of REVIEW_FIELDS) {
-    const existing = fields.fields.find(/** Match persisted fields by canonical metadata name. */ definition => definition.key === field.name);
-    if (existing && existing.type !== field.type) throw new Error(`Incompatible schema field: ${field.name}`);
-    if (!existing) await client.schemaAddField(field.name, { type: field.type });
-  }
+  // In one call pm looks at the stored items once, and registers all fields or none.
+  if (missing.length) await client.schemaAddFields(missing.map(/** Keep the key and the type only. */ ({ name, type }) => ({ key: name, type })));
 }
 
 /** Convert metadata names into the SDK's runtime option spellings. */

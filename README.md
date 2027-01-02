@@ -253,7 +253,7 @@ Release gates check types, ESLint, duplication, docstrings, 100% statement/branc
 
 Implementation and acceptance receipts live in this package's `.agents/pm` tracker. Its epic links companion `pm-cli-website-ox5m`. Items remain open for orchestrator verification.
 
-The minimum supported SDK (2026.10.14) forwards `PmClient.schemaAddField`'s declared `type` correctly. pm-review uses that typed helper; real tracker tests verify stored schema types and numeric/boolean round trips. Successful round and status results omit `exit_code`; incomplete gates return `exit_code: 1`, as required by the host extension contract.
+The minimum supported SDK (2027.1.2) registers several typed fields with one `PmClient.schemaAddFields`. pm-review uses it for all of its fields at once; real tracker tests verify stored schema types and numeric/boolean round trips. Successful round and status results omit `exit_code`; incomplete gates return `exit_code: 1`, as required by the host extension contract.
 
 MIT licensed.
 

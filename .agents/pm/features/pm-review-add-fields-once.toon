@@ -1,0 +1,27 @@
+id: pm-review-add-fields-once
+title: "Require pm 2027.1.2 and register all fields in one call, so the first import in a large tracker takes seconds"
+description: "The first import registers 28 fields. Each registration was a call of its own, and pm looks at all stored items for each and builds its index again. In a tracker with 3,700 items that took 150 CPU seconds, without any output. pm 2027.1.2 has schemaAddFields, which registers several fields at once, or none of them."
+type: Feature
+status: closed
+priority: 2
+tags[1]: performance
+created_at: "2027-01-02T12:08:14.914Z"
+updated_at: "2027-01-02T12:08:22.808Z"
+closed_at: "2027-01-02T12:08:22.788Z"
+completed_at: "2027-01-02T12:08:22.788Z"
+author: claude-orchestrator
+acceptance_criteria: All missing fields are registered with one call. A field with another type is refused before anything is written.
+resolution: "ensureReviewSchema looks at types and fields first, and registers the missing fields with schemaAddFields. The minimum is pm 2027.1.2."
+expected_result: One call for all fields.
+actual_result: "One call, and 7 CPU seconds."
+files[6]{path,scope}:
+  manifest.json,project
+  package-lock.json,project
+  package.json,project
+  README.md,project
+  src/tracker.ts,project
+  test/core.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test test/core.test.ts,project,claude-orchestrator,"2027-01-02T12:08:21.851Z",local_mutation,perf/add-fields-once
+close_reason: "In a copy of the public tracker of pm with 3,700 items, the schema of the package takes 7 CPU seconds. The version before took 150 with the same pm. A test counts one call for the 28 fields, and another one holds that a refusal writes nothing."
+body: ""

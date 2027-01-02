@@ -143,7 +143,17 @@ test('pending apply fails before transport reads and tracker writes', async t =>
   const { client } = await tracker(t);
   await client.run('schema', { name: 'review_bot', options: { subcommand: 'add-field', fieldType: 'boolean' } });
   await assert.rejects(ensureReviewSchema(client), /Incompatible schema field/);
+  assert.equal((await client.schemaList()).custom.some(type => type.name === 'ReviewFinding'), false, 'a refusal writes nothing');
  });
+
+test('the first use registers all fields in one call, and the next use none', async t => {
+  const { client } = await tracker(t);
+  const calls = t.mock.method(client, 'schemaAddFields');
+  await ensureReviewSchema(client);
+  assert.deepEqual(calls.mock.calls.map(call => call.arguments[0].map(field => field.key)), [REVIEW_FIELDS.map(field => field.name)]);
+  await ensureReviewSchema(client);
+  assert.equal(calls.mock.callCount(), 1);
+});
 
 test('pinned schemaAddField forwards declared types and persists review metadata without extensions', async t => {
   const { client, pmRoot } = await tracker(t);

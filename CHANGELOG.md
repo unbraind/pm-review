@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Require pm 2027.1.2 and register all fields in one call, so the first import in a large tracker takes seconds ([pm-review-add-fields-once](https://github.com/unbraind/pm-review/blob/main/.agents/pm/features/pm-review-add-fields-once.toon))
+
 ## 2027.1.2 - 2027-01-02
 
 ### Fixed
