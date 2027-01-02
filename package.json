@@ -47,7 +47,7 @@
     "changelog:automation": "npm run changelog:full -- --include-empty"
   },
   "peerDependencies": {
-    "@unbrained/pm-cli": ">=2026.10.13"
+    "@unbrained/pm-cli": ">=2026.10.14"
   },
   "devDependencies": {
     "@babel/eslint-parser": "8.1.8",
