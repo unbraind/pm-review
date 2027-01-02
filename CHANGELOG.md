@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Use a patched glob in the coverage tool ([pm-review-glob-15](https://github.com/unbraind/pm-review/blob/main/.agents/pm/chores/pm-review-glob-15.toon))
+
+### Dependencies
+
+- Bump jscpd ([#196](https://github.com/unbraind/pm-review/pull/196))
+- Bump the pm-toolchain group with 4 updates ([#195](https://github.com/unbraind/pm-review/pull/195))
+
 ## 2027.1.1 - 2027-01-01
 
 ### Other
